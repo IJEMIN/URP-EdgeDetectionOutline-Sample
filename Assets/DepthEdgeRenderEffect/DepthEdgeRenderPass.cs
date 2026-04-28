@@ -7,7 +7,6 @@ public class DepthEdgeRenderPass : ScriptableRenderPass
 {
     readonly DepthEdgeRendererFeature.Settings settings;
 
-    static readonly int BlitTextureId = Shader.PropertyToID("_BlitTexture");
     static readonly int EdgeThresholdId = Shader.PropertyToID("_EdgeThreshold");
     static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
 
@@ -69,14 +68,10 @@ public class DepthEdgeRenderPass : ScriptableRenderPass
 
         builder.SetRenderFunc((PassData data, RasterGraphContext context) =>
         {
-            data.material.SetTexture(BlitTextureId, data.srcColor);
             data.material.SetFloat(EdgeThresholdId, data.edgeThreshold);
             data.material.SetColor(EdgeColorId, data.edgeColor);
 
-            context.cmd.DrawProcedural(
-                Matrix4x4.identity, data.material,
-                shaderPass:0, MeshTopology.Triangles,
-                vertexCount:3, instanceCount:1);
+            Blitter.BlitTexture(context.cmd, data.srcColor, new Vector4(1f, 1f, 0f, 0f), data.material, pass:0);
         });
 
         // Publish the new color target so later stages use this result.
